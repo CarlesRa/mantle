@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="SoundEffect" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="SoundEffect" format=3 uid="uid://70jrlo1e6uhe"]
 
 [ext_resource type="Script" uid="uid://dqdvvnluf574x" path="res://_common/audio/sound_effect.gd" id="1_sound_effect"]
 [ext_resource type="AudioStream" uid="uid://cq00hlmgqxe1y" path="res://ui/game_over/audio/died_sfx.wav" id="2_died_sfx"]
