@@ -21,6 +21,9 @@ const PORTAL_PLAYER_CLEARANCE: float = 60.0
 @export var camera_zoom: Vector2 = Vector2(2, 2)
 @export var portal_wall_margin: float = 80.0
 
+## Encounter used to configure this arena, kept so a retry can restore it.
+var current_encounter: BossEncounter
+
 var _portal_crossed: bool = false
 var _returning: bool = false
 var _player: Player
@@ -37,6 +40,7 @@ func configure(configuration: Resource) -> void:
 		return
 
 	var encounter: BossEncounter = configuration as BossEncounter
+	current_encounter = encounter
 	boss_scene = encounter.boss_scene
 	player_form = encounter.player_form
 	portal.form = encounter.reward_form
