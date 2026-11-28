@@ -1,27 +1,25 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://xfiwhkyl62k6"]
 
-[ext_resource type="Script" path="res://ui/final/final.gd" id="1_final"]
+[ext_resource type="Script" uid="uid://drh6ryutai8xi" path="res://ui/final/final.gd" id="1_final"]
 [ext_resource type="Theme" path="res://ui/theme/game_theme.tres" id="2_theme"]
 [ext_resource type="FontFile" uid="uid://de63dhqsvhl6v" path="res://ui/theme/fonts/Gothic_pixel_font(0S).ttf" id="3_font"]
-[ext_resource type="Script" path="res://ui/audio/ui_sound_handler.gd" id="4_ui_sound_handler"]
-[ext_resource type="Resource" path="res://ui/audio/button_hover_sfx.tres" id="5_hover_sfx"]
-[ext_resource type="Resource" path="res://ui/audio/button_press_sfx.tres" id="6_press_sfx"]
+[ext_resource type="Script" uid="uid://cg7ru11s07r4f" path="res://ui/audio/ui_sound_handler.gd" id="4_ui_sound_handler"]
+[ext_resource type="Resource" uid="uid://spcvqohbstbp" path="res://ui/audio/button_hover_sfx.tres" id="5_hover_sfx"]
+[ext_resource type="Resource" uid="uid://dtn76xeoux0cn" path="res://ui/audio/button_press_sfx.tres" id="6_press_sfx"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_narrative"]
 font = ExtResource("3_font")
-font_color = Color(1, 1, 1, 1)
 font_size = 28
 outline_size = 2
 outline_color = Color(0, 0, 0, 1)
 
 [sub_resource type="LabelSettings" id="LabelSettings_final"]
 font = ExtResource("3_font")
-font_color = Color(1, 1, 1, 1)
 font_size = 40
 outline_size = 2
 outline_color = Color(0, 0, 0, 1)
 
-[node name="Final" type="Control"]
+[node name="Final" type="Control" unique_id=1088576294]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -30,9 +28,8 @@ grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("2_theme")
 script = ExtResource("1_final")
-final_text = "Se convirtió en todo lo que creyó que necesitaba ser. Al final, solo quedó él mismo."
 
-[node name="Background" type="ColorRect" parent="."]
+[node name="Background" type="ColorRect" parent="." unique_id=2006331112]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -42,47 +39,46 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0.02, 0.01, 0.03, 1)
 
-[node name="NarrativeLabel" type="Label" parent="."]
+[node name="NarrativeLabel" type="Label" parent="." unique_id=1628934449]
 unique_name_in_owner = true
 z_index = 1
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
 offset_left = 80.0
 offset_top = 200.0
 offset_right = -80.0
 offset_bottom = -200.0
-text = "Cambió de forma tras forma para cruzar un mundo vuelto oscuridad."
+grow_horizontal = 2
+grow_vertical = 2
+text = "He changed form after form to cross the world gone dark."
 label_settings = SubResource("LabelSettings_narrative")
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 2
-mouse_filter = 2
 
-[node name="FinalLabel" type="Label" parent="."]
+[node name="FinalLabel" type="Label" parent="." unique_id=1966384383]
 unique_name_in_owner = true
 z_index = 1
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_left = 78.0
+offset_top = 31.5
+offset_right = -82.0
+offset_bottom = -31.5
 grow_horizontal = 2
 grow_vertical = 2
-offset_left = 80.0
-offset_top = 120.0
-offset_right = -80.0
-offset_bottom = -120.0
-text = "Se convirtió en todo lo que creyó que necesitaba ser. Al final, solo quedó él mismo."
+text = "He became everything he thought he needed to be. In the end, only himself remained.
+Vengeance is never the answer."
 label_settings = SubResource("LabelSettings_final")
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 2
-mouse_filter = 2
 
-[node name="SkipButton" type="Button" parent="."]
+[node name="SkipButton" type="Button" parent="." unique_id=1930729324]
 unique_name_in_owner = true
 z_index = 2
 layout_mode = 1
@@ -99,7 +95,7 @@ grow_horizontal = 0
 grow_vertical = 0
 text = "Skip"
 
-[node name="UISoundHandler" type="Node" parent="."]
+[node name="UISoundHandler" type="Node" parent="." unique_id=1376960712]
 script = ExtResource("4_ui_sound_handler")
 hover_sfx = ExtResource("5_hover_sfx")
 press_sfx = ExtResource("6_press_sfx")

@@ -3,19 +3,19 @@
 extends Control
 
 @export var lines: PackedStringArray = [
-	"Cambió de forma tras forma para cruzar un mundo vuelto oscuridad.",
-	"Cada una lo acercaba más a la venganza que buscaba.",
-	"Ganó. Siguió adelante. Las formas cayeron y volvió a ser él mismo.",
-	"Pero la vida que perdió no regresó.",
+	"He changed form after form to cross the world gone dark.",
+	"Each one brought him closer to the vengeance he sought.",
+	"He won. He moved on. The forms fell away, and he was himself again.",
+	"But the life he lost did not come back.",
 ]
 @export var final_text: String = (
-	"Se convirtió en todo lo que creyó que necesitaba ser. Al final, solo quedó él mismo."
+	"He became everything he thought he needed to be. In the end, only himself remained.\nVengeance is never the answer."
 )
 @export var line_reveal_duration: float = 1.0
 @export var line_hold_duration: float = 3.2
 @export var line_fade_duration: float = 1.0
 @export var final_reveal_duration: float = 2.0
-@export var final_hold_duration: float = 6.0
+@export var final_hold_duration: float = 7.0
 
 @onready var _narrative_label: Label = %NarrativeLabel
 @onready var _final_label: Label = %FinalLabel
