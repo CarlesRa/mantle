@@ -7,6 +7,8 @@ const PLAYER_GROUP: StringName = &"player"
 var run_state: RunState = RunState.MENU
 var arena_return: ArenaReturnConfig
 var level_checkpoint: ArenaReturnConfig
+## Prevents the final-boss flow from opening the ending more than once in a run.
+var final_completed: bool = false
 
 
 func _ready() -> void:
@@ -34,6 +36,7 @@ func start_run(
 		return error
 
 	run_state = RunState.PLAYING
+	final_completed = false
 	EventBus.game_started.emit()
 	return OK
 

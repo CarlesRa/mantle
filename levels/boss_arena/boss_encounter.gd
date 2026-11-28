@@ -7,3 +7,5 @@ extends Resource
 @export var reward_form: PlayerForm
 @export var background: Texture2D
 @export var music: AudioStream
+## Only this encounter continues to the ending scene after its portal is used.
+@export var is_final_boss: bool = false

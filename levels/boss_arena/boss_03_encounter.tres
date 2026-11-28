@@ -14,3 +14,4 @@ player_form = ExtResource("3_female_form")
 reward_form = ExtResource("6_base_form")
 background = ExtResource("4_background")
 music = ExtResource("5_music")
+is_final_boss = true
