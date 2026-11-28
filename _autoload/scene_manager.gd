@@ -3,7 +3,7 @@ extends Node
 
 const DEFAULT_FADE_DURATION: float = 0.25
 const MAIN_MENU_PATH: String = "res://ui/main_menu/main_menu.tscn"
-const FIRST_SCENE_PATH: String = "res://levels/level_one/level_one.tscn"
+const FIRST_SCENE_PATH: String = "res://levels/opening_scene/opening_scene.tscn"
 const CREDITS_PATH: String = "res://ui/credits/credits.tscn"
 const FINAL_SCENE_PATH: String = "res://ui/final/final.tscn"
 
