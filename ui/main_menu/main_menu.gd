@@ -2,17 +2,8 @@ extends Control
 
 @export var music: AudioStream
 
-@export_multiline var credits_text: String = (
-	"Music: <TBD>\n"
-	+ "Sprites: Shikashi's Fantasy Icons Pack (and <TBD>)\n"
-	+ "Font: Gothic Pixel Font (0S)"
-)
-
 @onready var _play_button: Button = %PlayButton
 @onready var _credits_button: Button = %CreditsButton
-@onready var _credits_panel: PanelContainer = %CreditsPanel
-@onready var _credits_label: Label = %CreditsLabel
-@onready var _back_button: Button = %BackButton
 
 
 func _ready() -> void:
@@ -21,11 +12,8 @@ func _ready() -> void:
 		AudioManager.play_music(music)
 	else:
 		AudioManager.stop_music(0.5)
-	_credits_panel.visible = false
-	_credits_label.text = credits_text
 	_play_button.pressed.connect(_on_play_pressed)
 	_credits_button.pressed.connect(_on_credits_pressed)
-	_back_button.pressed.connect(_on_back_pressed)
 	_play_button.grab_focus()
 
 
@@ -46,10 +34,9 @@ func _on_play_pressed() -> void:
 
 
 func _on_credits_pressed() -> void:
-	_credits_panel.visible = true
-	_back_button.grab_focus()
-
-
-func _on_back_pressed() -> void:
-	_credits_panel.visible = false
-	_credits_button.grab_focus()
+	_play_button.disabled = true
+	_credits_button.disabled = true
+	var error: Error = await SceneManager.show_credits(SceneManager.MAIN_MENU_PATH)
+	if error != OK:
+		_play_button.disabled = false
+		_credits_button.disabled = false

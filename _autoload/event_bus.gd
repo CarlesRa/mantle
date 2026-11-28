@@ -47,6 +47,10 @@ signal game_resumed
 @warning_ignore("unused_signal")
 signal game_over
 
+## Emitted when the game is completed; the listener shows the credits scene.
+@warning_ignore("unused_signal")
+signal game_completed
+
 @warning_ignore("unused_signal")
 signal checkpoint_saved
 
