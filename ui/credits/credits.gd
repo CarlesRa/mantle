@@ -4,20 +4,20 @@ extends Control
 
 @export var title: String = "MANTLE"
 @export var lines: PackedStringArray = [
-	"Oscar - Game Developer & World Creation",
-	"Hermana Oscar - UI Designer",
+	"Oscar Álvarez Gonzalez - Game Developer & World Creation",
+	"Diana Álvarez Gonzalez - UI Designer",
 	"Juan Carlos Ramos Moll - Game Developer & Audio (Music/SFX)",
 	"Sprites: Shikashi's Fantasy Icons Pack",
 	"Font: Gothic Pixel Font (0S)",
 ]
-@export var title_reveal_duration: float = 1.0
-@export var scroll_duration: float = 12.0
-@export var line_fade_in_duration: float = 0.6
-@export var line_fade_out_duration: float = 0.8
+@export var title_reveal_duration: float = 1.6
+@export var scroll_duration: float = 22.0
+@export var line_fade_in_duration: float = 1.0
+@export var line_fade_out_duration: float = 1.2
 @export var final_message: String = "Thanks for playing!"
-@export var final_reveal_duration: float = 1.0
-@export var final_hold_duration: float = 3.0
-@export var final_fade_duration: float = 1.0
+@export var final_reveal_duration: float = 1.6
+@export var final_hold_duration: float = 5.0
+@export var final_fade_duration: float = 1.5
 @export var line_label_settings: LabelSettings
 @export var music: AudioStream
 @export var return_scene_path: String = ""

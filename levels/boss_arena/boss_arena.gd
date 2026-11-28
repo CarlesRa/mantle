@@ -150,16 +150,36 @@ func _on_boss_died() -> void:
 func _return_to_level() -> void:
 	if _returning:
 		return
+	_returning = true
+	AudioManager.stop_sfx(portal.sfx)
+	AudioManager.stop_music()
+
+	if current_encounter and current_encounter.is_final_boss and not GameManager.final_completed:
+		var final_error: Error = await _go_to_final_scene()
+		if final_error != OK:
+			_returning = false
+		return
+
 	var config: ArenaReturnConfig = GameManager.arena_return
 	if not config:
 		push_warning("BossArena: no ArenaReturnConfig assigned; staying in the arena.")
+		_returning = false
 		return
-	_returning = true
 	GameManager.set_level_checkpoint(config)
-	AudioManager.stop_sfx(portal.sfx)
-	AudioManager.stop_music()
 	var error: Error = await GameManager.change_level(config.scene_path, config)
 	GameManager.arena_return = null
 	if error != OK:
 		push_error("BossArena: could not return to the previous level (%d)." % error)
 		_returning = false
+
+
+func _go_to_final_scene() -> Error:
+	GameManager.final_completed = true
+	var error: Error = await SceneManager.change_scene(SceneManager.FINAL_SCENE_PATH)
+	if error != OK:
+		GameManager.final_completed = false
+		push_error("BossArena: could not open the ending scene (%d)." % error)
+		return error
+	GameManager.arena_return = null
+	GameManager.clear_level_checkpoint()
+	return OK

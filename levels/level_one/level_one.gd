@@ -3,6 +3,11 @@
 ## Also handles the kill zone, the sword pickup and the NPC that leads to the boss arena.
 extends Node2D
 
+## Physics layer 3: enemy. Only this level's player collides with EnemyOne;
+## the arena player keeps its default mask so bosses are unaffected.
+const ENEMY_LAYER: int = 1 << 3
+const WORLD_LAYER: int = 1 << 0
+
 ## Seconds the screen takes to fade to black and back.
 @export var fade_time: float = 0.4
 ## Seconds the screen stays black while the rock falls.
@@ -34,7 +39,22 @@ extends Node2D
 @export var sword_pickup_sfx: SoundEffect
 @export var sword_pickup: Area2D
 @export var sword_sprite: Sprite2D
+## Hint shown after the sword is collected, so the player knows how to attack.
+@export var attack_hint_text: String = "Press J to attack"
+## Hint shown at the start of level_one on a fresh run.
+@export var controls_hint_text: String = "A / D move  |  W / Space jump"
+## Hint shown after the male wizard arena, whose reward form can glide.
+@export var male_form_hint_text: String = "Hold Space or W to glide"
+## Hint shown after the female wizard arena, whose reward form has a double jump and a projectile.
+@export var female_form_hint_text: String = "Jump again in mid-air to double jump  |  Press J to fire a projectile"
+## Seconds the hint stays fully visible before fading out.
+@export var attack_hint_duration: float = 3.0
+## Longer display time for the reward-form hints.
+@export var reward_hint_duration: float = 4.5
+@export var attack_hint_fade_duration: float = 0.3
 var _sword_float_tween: Tween
+var _hint_label: Label
+var _hint_tween: Tween
 
 #Cave
 ## Seconds the background takes to blend between forest and cave.
@@ -58,6 +78,10 @@ var _background_tween: Tween
 @export var boss_encounter_2: BossEncounter
 @export var npc2_talk_zone: Area2D
 @export var npc2_prompt: Label
+## Encounter used by the third NPC (female wizard vs base-form final battle; portal rewards base form).
+@export var boss_encounter_3: BossEncounter
+@export var npc3_talk_zone: Area2D
+@export var npc3_prompt: Label
 
 
 
@@ -88,6 +112,8 @@ func configure(configuration: Resource) -> void:
 func _ready() -> void:
 	if not _has_references():
 		return
+	# Blocks passage through regular enemies before the trap is resolved.
+	player.collision_mask |= ENEMY_LAYER
 	fallen_rock.visible = false
 	fade_rect.modulate = Color(1.0, 1.0, 1.0, 0.0)
 	_forest_camera_limit_bottom = camera.limit_bottom
@@ -102,13 +128,20 @@ func _ready() -> void:
 	cave_background.modulate = Color(1.0, 1.0, 1.0, 0.0)
 	npc_prompt.visible = false
 	npc2_prompt.visible = false
+	npc3_prompt.visible = false
 	_connect_npc_zone(npc_talk_zone, npc_prompt, boss_encounter, 0)
 	_connect_npc_zone(npc2_talk_zone, npc2_prompt, boss_encounter_2, 1)
+	_connect_npc_zone(npc3_talk_zone, npc3_prompt, boss_encounter_3, 2)
 	var in_cave := false
 	if _return_config:
 		_restore_from_arena()
 		in_cave = _in_cave
+		_show_reward_hint()
+	else:
+		_show_hint(controls_hint_text)
 	_apply_cave_state(in_cave, true)
+	# The player only fights after taking the sword from the trapped guard.
+	player.set_attack_unlocked(_sword_collected)
 
 	EventBus.player_form_changed.connect(_on_player_form_changed)
 
@@ -127,6 +160,7 @@ func _has_references() -> bool:
 		and sword_pickup and sword_sprite
 		and npc_talk_zone and npc_prompt and boss_encounter
 		and npc2_talk_zone and npc2_prompt and boss_encounter_2
+		and npc3_talk_zone and npc3_prompt and boss_encounter_3
 		and not boss_arena_scene.is_empty()
 		and cave_zone and forest_background and cave_background
 	):
@@ -154,7 +188,7 @@ func _restore_from_arena() -> void:
 		sword_pickup.set_deferred(&"monitoring", true)
 
 
-## Hides only the NPC whose boss was defeated, leaving the other one available.
+## Hides only the NPC whose boss was defeated, leaving the others available.
 func _hide_defeated_npc() -> void:
 	var zone: Area2D
 	var prompt: Label
@@ -165,6 +199,9 @@ func _hide_defeated_npc() -> void:
 		1:
 			zone = npc2_talk_zone
 			prompt = npc2_prompt
+		2:
+			zone = npc3_talk_zone
+			prompt = npc3_prompt
 		_:
 			return
 	var npc := prompt.get_parent()
@@ -181,7 +218,14 @@ func _on_trap_trigger_body_entered(body: Node2D) -> void:
 	_play_rock_trap()
 
 func _play_rock_trap() -> void:
-	player.process_mode = Node.PROCESS_MODE_DISABLED
+	# The state machine stays active during the cutscene; disabling it left the
+	# player stuck in an old state. The fade hides any control during this time.
+	var state_machine := player.get_node_or_null("StateMachine") as StateMachine
+	var previous_glide: float = player.glide_fall_speed
+	player.velocity.x = 0.0
+	player.finish_attack()
+	player.glide_fall_speed = 0.0
+
 	AudioManager.play_sfx(rock_impact_sfx)
 	await _fade_to(1.0)
 
@@ -192,11 +236,40 @@ func _play_rock_trap() -> void:
 	sword_pickup.set_deferred(&"monitoring", true)
 	await get_tree().create_timer(black_time).timeout
 
-	# Re-enabled before the shake: the camera is a child of the player
-	# and does not move while the player is disabled.
-	player.process_mode = Node.PROCESS_MODE_INHERIT
+	# Land him before revealing the scene. Waiting for gravity alone could
+	# leave the sprite stuck in the fall pose if the trap was sprung mid-jump.
+	var landed := _snap_player_to_floor()
+	await get_tree().physics_frame
+
+	player.glide_fall_speed = previous_glide
+	if state_machine:
+		state_machine.change_to(PlayerStates.IDLE if landed else PlayerStates.FALL)
 	await _fade_to(0.0)
 	_shake_camera()
+
+
+## Puts the player on the ground below him if he is still airborne.
+## Returns true when he is on (or was moved to) solid ground.
+func _snap_player_to_floor() -> bool:
+	if player.is_on_floor():
+		return true
+
+	var ray := RayCast2D.new()
+	ray.name = "TrapFloorRay"
+	ray.collision_mask = WORLD_LAYER
+	ray.target_position = Vector2(0.0, 2000.0)
+	add_child(ray)
+	ray.global_position = player.global_position
+	ray.force_raycast_update()
+
+	if not ray.is_colliding():
+		ray.queue_free()
+		return false
+
+	player.global_position.y = ray.get_collision_point().y - 1.0
+	player.velocity = Vector2.ZERO
+	ray.queue_free()
+	return true
 
 func _fade_to(alpha: float) -> void:
 	var tween := create_tween()
@@ -240,7 +313,68 @@ func _on_sword_pickup_body_entered(body: Node2D) -> void:
 	_unlock_player_attack()
 
 func _unlock_player_attack() -> void:
-	print("Sword collected")
+	player.set_attack_unlocked(true)
+	_show_hint(attack_hint_text)
+
+
+## Adds a short tutorial label to the HUD.
+## A negative duration uses [member attack_hint_duration].
+func _show_hint(text: String, duration: float = -1.0) -> void:
+	var display_time: float = attack_hint_duration if duration < 0.0 else duration
+	var hud := get_node_or_null("HUD") as CanvasLayer
+	if hud == null:
+		push_warning("LevelOne: no HUD found for the hint.")
+		return
+
+	if not is_instance_valid(_hint_label):
+		_hint_label = Label.new()
+		_hint_label.name = "HintLabel"
+		_hint_label.theme = load("res://ui/theme/game_theme.tres") as Theme
+		_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_hint_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		var settings := LabelSettings.new()
+		settings.font_size = 22
+		settings.font_color = Color.WHITE
+		settings.outline_size = 2
+		settings.outline_color = Color.BLACK
+		_hint_label.label_settings = settings
+		_hint_label.anchor_left = 0.0
+		_hint_label.anchor_right = 1.0
+		_hint_label.anchor_top = 1.0
+		_hint_label.anchor_bottom = 1.0
+		_hint_label.offset_left = 0.0
+		_hint_label.offset_right = 0.0
+		_hint_label.offset_top = -90.0
+		_hint_label.offset_bottom = -50.0
+		hud.add_child(_hint_label)
+
+	if _hint_tween and _hint_tween.is_valid():
+		_hint_tween.kill()
+	_hint_label.text = text
+	_hint_label.modulate.a = 0.0
+	_hint_label.visible = true
+	_hint_tween = create_tween()
+	_hint_tween.tween_property(_hint_label, "modulate:a", 1.0, attack_hint_fade_duration)
+	_hint_tween.tween_interval(display_time)
+	_hint_tween.tween_property(_hint_label, "modulate:a", 0.0, attack_hint_fade_duration)
+	_hint_tween.tween_callback(_hide_hint)
+
+
+func _hide_hint() -> void:
+	if is_instance_valid(_hint_label):
+		_hint_label.visible = false
+
+
+## Shows the ability hint for the form earned in the arena just cleared.
+func _show_reward_hint() -> void:
+	match _return_config.npc_index:
+		0:
+			_show_hint(male_form_hint_text, reward_hint_duration)
+		1:
+			_show_hint(female_form_hint_text, reward_hint_duration)
+		_:
+			pass
+
 
 func _connect_npc_zone(zone: Area2D, prompt: Label, encounter: BossEncounter, index: int) -> void:
 	zone.body_entered.connect(_on_npc_zone_body_entered.bind(zone, prompt, encounter, index))
