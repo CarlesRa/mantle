@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="SoundEffect" format=3 uid="uid://mqekpa1u51x8"]
+
+[ext_resource type="Script" uid="uid://dqdvvnluf574x" path="res://_common/audio/sound_effect.gd" id="1_hkynm"]
+[ext_resource type="AudioStream" uid="uid://c2liak5vhh3yh" path="res://levels/opening_scene/audio/family_scream.ogg" id="2_6dki5"]
+
+[resource]
+script = ExtResource("1_hkynm")
+stream = ExtResource("2_6dki5")
+metadata/_custom_type_script = "uid://dqdvvnluf574x"
