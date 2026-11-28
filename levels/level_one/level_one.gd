@@ -58,6 +58,10 @@ var _background_tween: Tween
 @export var boss_encounter_2: BossEncounter
 @export var npc2_talk_zone: Area2D
 @export var npc2_prompt: Label
+## Encounter used by the third NPC (female wizard vs base-form final battle; portal rewards base form).
+@export var boss_encounter_3: BossEncounter
+@export var npc3_talk_zone: Area2D
+@export var npc3_prompt: Label
 
 
 
@@ -102,8 +106,10 @@ func _ready() -> void:
 	cave_background.modulate = Color(1.0, 1.0, 1.0, 0.0)
 	npc_prompt.visible = false
 	npc2_prompt.visible = false
+	npc3_prompt.visible = false
 	_connect_npc_zone(npc_talk_zone, npc_prompt, boss_encounter, 0)
 	_connect_npc_zone(npc2_talk_zone, npc2_prompt, boss_encounter_2, 1)
+	_connect_npc_zone(npc3_talk_zone, npc3_prompt, boss_encounter_3, 2)
 	var in_cave := false
 	if _return_config:
 		_restore_from_arena()
@@ -127,6 +133,7 @@ func _has_references() -> bool:
 		and sword_pickup and sword_sprite
 		and npc_talk_zone and npc_prompt and boss_encounter
 		and npc2_talk_zone and npc2_prompt and boss_encounter_2
+		and npc3_talk_zone and npc3_prompt and boss_encounter_3
 		and not boss_arena_scene.is_empty()
 		and cave_zone and forest_background and cave_background
 	):
@@ -154,7 +161,7 @@ func _restore_from_arena() -> void:
 		sword_pickup.set_deferred(&"monitoring", true)
 
 
-## Hides only the NPC whose boss was defeated, leaving the other one available.
+## Hides only the NPC whose boss was defeated, leaving the others available.
 func _hide_defeated_npc() -> void:
 	var zone: Area2D
 	var prompt: Label
@@ -165,6 +172,9 @@ func _hide_defeated_npc() -> void:
 		1:
 			zone = npc2_talk_zone
 			prompt = npc2_prompt
+		2:
+			zone = npc3_talk_zone
+			prompt = npc3_prompt
 		_:
 			return
 	var npc := prompt.get_parent()
