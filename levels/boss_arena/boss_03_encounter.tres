@@ -3,8 +3,8 @@
 [ext_resource type="Script" path="res://levels/boss_arena/boss_encounter.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://entities/boss/base/boss_base.tscn" id="2_boss"]
 [ext_resource type="Resource" uid="uid://olej6kc6om2r" path="res://entities/forms/female_wizard/female_wizard.tres" id="3_female_form"]
-[ext_resource type="Texture2D" path="res://levels/boss_arena/backgrounds/boss_01_background.png" id="4_background"]
-[ext_resource type="AudioStream" path="res://levels/boss_arena/audio/boss_01_music.wav" id="5_music"]
+[ext_resource type="Texture2D" uid="uid://dijes7kk0s8cj" path="res://levels/boss_arena/backgrounds/boss_03_background.jpg" id="4_background"]
+[ext_resource type="AudioStream" uid="uid://bxuy2lmi2hhob" path="res://levels/boss_arena/audio/boss_03_music.wav" id="5_music"]
 [ext_resource type="Resource" uid="uid://d04dcpmilyh2l" path="res://entities/forms/base/base.tres" id="6_base_form"]
 
 [resource]

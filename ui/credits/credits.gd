@@ -4,11 +4,15 @@ extends Control
 
 @export var title: String = "MANTLE"
 @export var lines: PackedStringArray = [
-	"Oscar Álvarez Gonzalez - Game Developer & World Creation",
-	"Diana Álvarez Gonzalez - UI Designer",
-	"Juan Carlos Ramos Moll - Game Developer & Audio (Music/SFX)",
+	"Oscar Alvarez Gonzalez - Game Developer & World Creation",
+	"Diana Alvarez Gonzalez - UI Designer",
+	"Laia Ramos Guardiola - Narration",
+	"Juan Carlos Ramos Moll - Game Developer & Audio Post-Production",
+	"Special Thanks:",
+	"Music: alkakrab - Free 25 Fantasy RPG Game Tracks Vol. 1",
 	"Sprites: Shikashi's Fantasy Icons Pack",
-	"Font: Gothic Pixel Font (0S)",
+	"Font: Gothic Pixel Font (0S) by Osadam",
+	"GitHub & Lee Reilly, hosts of Game Off 2026",
 ]
 @export var title_reveal_duration: float = 1.6
 @export var scroll_duration: float = 22.0

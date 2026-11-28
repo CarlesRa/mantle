@@ -4,6 +4,10 @@ extends Node2D
 
 ## Seconds per character for the typewriter effect.
 @export var seconds_per_char: float = 0.03
+## Lines longer than this many characters use the slower speed below.
+@export var long_line_threshold: int = 50
+## Seconds per character for lines longer than [member long_line_threshold].
+@export var long_line_seconds_per_char: float = 0.07
 ## Seconds the screen takes to fade to black and back.
 @export var fade_time: float = 0.6
 ## Seconds the enemies take to walk to their targets.
@@ -161,10 +165,18 @@ func _show_next_line() -> void:
 	story_label.text = line
 	story_label.visible_ratio = 0.0
 	_typing_tween = create_tween()
-	_typing_tween.tween_property(story_label, "visible_ratio", 1.0, line.length() * seconds_per_char)
+	_typing_tween.tween_property(story_label, "visible_ratio", 1.0, _typing_duration(line))
 	_play_narration(_line_index)
 	if _line_index == enemies_appear_line:
 		_show_enemies_at_door()
+
+## Long lines are typed slower; short lines keep the normal speed.
+func _typing_duration(line: String) -> float:
+	var speed: float = seconds_per_char
+	if line.length() > long_line_threshold:
+		speed = long_line_seconds_per_char
+	return line.length() * speed
+
 
 func _is_typing() -> bool:
 	return _typing_tween != null and _typing_tween.is_running()

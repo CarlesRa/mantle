@@ -20,6 +20,8 @@ const PORTAL_PLAYER_CLEARANCE: float = 60.0
 @export var prompt_offset: Vector2 = Vector2(0.0, -100.0)
 @export var camera_zoom: Vector2 = Vector2(2, 2)
 @export var portal_wall_margin: float = 80.0
+## World area the background must cover. Matches the original boss_01 backdrop.
+@export var background_cover_size: Vector2 = Vector2(1208.0, 659.0)
 
 ## Encounter used to configure this arena, kept so a retry can restore it.
 var current_encounter: BossEncounter
@@ -49,7 +51,9 @@ func configure(configuration: Resource) -> void:
 
 func _ready() -> void:
 	if background != null:
-		($Backgound as Sprite2D).texture = background
+		var background_sprite := $Backgound as Sprite2D
+		background_sprite.texture = background
+		_fit_background(background_sprite)
 
 	_player = player_scene.instantiate() as Player
 	if player_form:
@@ -81,6 +85,20 @@ func _ready() -> void:
 	portal.reward_taken.connect(_on_reward_taken)
 
 	AudioManager.play_music(music)
+
+
+## Scales the backdrop up or down so every encounter covers the same arena area.
+func _fit_background(sprite: Sprite2D) -> void:
+	var texture := sprite.texture
+	if texture == null:
+		return
+	var texture_size := Vector2(texture.get_width(), texture.get_height())
+	if texture_size.x <= 0.0 or texture_size.y <= 0.0:
+		return
+	sprite.scale = Vector2.ONE * maxf(
+		background_cover_size.x / texture_size.x,
+		background_cover_size.y / texture_size.y
+	)
 
 
 func _unhandled_input(event: InputEvent) -> void:
