@@ -48,12 +48,16 @@ var _sword_float_tween: Tween
 var _background_tween: Tween
 
 #NPC
-## Scene the NPC sends the player to.
+## Scene the NPCs send the player to.
 @export_file("*.tscn") var boss_arena_scene: String
-## Encounter configuration passed to the boss arena.
+## Encounter used by the first NPC (male wizard).
 @export var boss_encounter: BossEncounter
 @export var npc_talk_zone: Area2D
 @export var npc_prompt: Label
+## Encounter used by the second NPC (female wizard).
+@export var boss_encounter_2: BossEncounter
+@export var npc2_talk_zone: Area2D
+@export var npc2_prompt: Label
 
 
 
@@ -62,7 +66,10 @@ var _background_tween: Tween
 var _trap_done: bool = false
 var _sword_collected: bool = false
 var _is_restarting: bool = false
-var _player_near_npc: bool = false
+var _active_npc_zone: Area2D
+var _active_npc_prompt: Label
+var _active_encounter: BossEncounter
+var _active_npc_index: int = -1
 var _is_entering_arena: bool = false
 var _in_cave: bool = false
 var _return_config: ArenaReturnConfig
@@ -94,13 +101,13 @@ func _ready() -> void:
 
 	cave_background.modulate = Color(1.0, 1.0, 1.0, 0.0)
 	npc_prompt.visible = false
+	npc2_prompt.visible = false
+	_connect_npc_zone(npc_talk_zone, npc_prompt, boss_encounter, 0)
+	_connect_npc_zone(npc2_talk_zone, npc2_prompt, boss_encounter_2, 1)
 	var in_cave := false
 	if _return_config:
 		_restore_from_arena()
 		in_cave = _in_cave
-	else:
-		npc_talk_zone.body_entered.connect(_on_npc_talk_zone_body_entered)
-		npc_talk_zone.body_exited.connect(_on_npc_talk_zone_body_exited)
 	_apply_cave_state(in_cave, true)
 
 	EventBus.player_form_changed.connect(_on_player_form_changed)
@@ -110,8 +117,8 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _player_near_npc and event.is_action_pressed("interact", false):
-		_enter_boss_arena()
+	if _active_npc_zone and event.is_action_pressed("interact", false):
+		_enter_boss_arena(_active_encounter)
 
 func _has_references() -> bool:
 	if (
@@ -119,6 +126,7 @@ func _has_references() -> bool:
 		and trap_trigger and trapped_guard and fallen_rock and trap_setup
 		and sword_pickup and sword_sprite
 		and npc_talk_zone and npc_prompt and boss_encounter
+		and npc2_talk_zone and npc2_prompt and boss_encounter_2
 		and not boss_arena_scene.is_empty()
 		and cave_zone and forest_background and cave_background
 	):
@@ -133,9 +141,7 @@ func _restore_from_arena() -> void:
 	_trap_done = _return_config.trap_done
 	_sword_collected = _return_config.sword_collected
 	_in_cave = _return_config.in_cave
-	$NpcWizard.visible = false
-	npc_talk_zone.set_deferred(&"monitoring", false)
-	npc_prompt.visible = false
+	_hide_defeated_npc()
 	player.global_position = _return_config.player_position
 	player.velocity = Vector2.ZERO
 	if not _trap_done:
@@ -146,6 +152,26 @@ func _restore_from_arena() -> void:
 	if not _sword_collected:
 		sword_pickup.visible = true
 		sword_pickup.set_deferred(&"monitoring", true)
+
+
+## Hides only the NPC whose boss was defeated, leaving the other one available.
+func _hide_defeated_npc() -> void:
+	var zone: Area2D
+	var prompt: Label
+	match _return_config.npc_index:
+		0:
+			zone = npc_talk_zone
+			prompt = npc_prompt
+		1:
+			zone = npc2_talk_zone
+			prompt = npc2_prompt
+		_:
+			return
+	var npc := prompt.get_parent()
+	if npc:
+		npc.visible = false
+	zone.set_deferred(&"monitoring", false)
+	prompt.visible = false
 
 
 func _on_trap_trigger_body_entered(body: Node2D) -> void:
@@ -216,29 +242,46 @@ func _on_sword_pickup_body_entered(body: Node2D) -> void:
 func _unlock_player_attack() -> void:
 	print("Sword collected")
 
-func _on_npc_talk_zone_body_entered(body: Node2D) -> void:
-	if body != player:
-		return
-	_player_near_npc = true
-	npc_prompt.visible = true
+func _connect_npc_zone(zone: Area2D, prompt: Label, encounter: BossEncounter, index: int) -> void:
+	zone.body_entered.connect(_on_npc_zone_body_entered.bind(zone, prompt, encounter, index))
+	zone.body_exited.connect(_on_npc_zone_body_exited.bind(zone, prompt))
 
-func _on_npc_talk_zone_body_exited(body: Node2D) -> void:
-	if body != player:
+func _on_npc_zone_body_entered(
+	body: Node2D, zone: Area2D, prompt: Label, encounter: BossEncounter, index: int
+) -> void:
+	if body != player or _is_entering_arena or _is_restarting:
 		return
-	_player_near_npc = false
-	npc_prompt.visible = false
+	_active_npc_zone = zone
+	_active_npc_prompt = prompt
+	_active_encounter = encounter
+	_active_npc_index = index
+	prompt.visible = true
 
-func _enter_boss_arena() -> void:
+func _on_npc_zone_body_exited(body: Node2D, zone: Area2D, prompt: Label) -> void:
+	if body != player or _active_npc_zone != zone:
+		return
+	_active_npc_zone = null
+	_active_npc_prompt = null
+	_active_encounter = null
+	_active_npc_index = -1
+	prompt.visible = false
+
+func _enter_boss_arena(encounter: BossEncounter) -> void:
 	if _is_entering_arena or _is_restarting:
 		return
+	if not encounter:
+		push_error("LevelOne: no BossEncounter assigned to this NPC.")
+		return
 	_is_entering_arena = true
-	npc_prompt.visible = false
+	if _active_npc_prompt:
+		_active_npc_prompt.visible = false
 	player.process_mode = Node.PROCESS_MODE_DISABLED
 
 	var return_config := ArenaReturnConfig.new()
 	return_config.scene_path = scene_file_path
 	return_config.player_position = player.global_position
-	return_config.reward_form = boss_encounter.reward_form
+	return_config.reward_form = encounter.reward_form
+	return_config.npc_index = _active_npc_index
 	return_config.trap_done = _trap_done
 	return_config.sword_collected = _sword_collected
 	return_config.in_cave = _in_cave
@@ -248,6 +291,7 @@ func _enter_boss_arena() -> void:
 	checkpoint_config.scene_path = scene_file_path
 	checkpoint_config.player_position = player.global_position
 	checkpoint_config.reward_form = player.form
+	checkpoint_config.npc_index = _active_npc_index
 	checkpoint_config.trap_done = _trap_done
 	checkpoint_config.sword_collected = _sword_collected
 	checkpoint_config.in_cave = _in_cave
@@ -255,16 +299,17 @@ func _enter_boss_arena() -> void:
 
 	var error: Error
 	if GameManager.run_state == GameManager.RunState.MENU:
-		error = await GameManager.start_run(boss_arena_scene, boss_encounter)
+		error = await GameManager.start_run(boss_arena_scene, encounter)
 	else:
-		error = await GameManager.change_level(boss_arena_scene, boss_encounter)
+		error = await GameManager.change_level(boss_arena_scene, encounter)
 
 	if error != OK:
 		var msg := "LevelOne: could not enter the boss arena (%d)." % error
 		push_error(msg)
 		assert(false, msg)
 		player.process_mode = Node.PROCESS_MODE_INHERIT
-		npc_prompt.visible = _player_near_npc
+		if _active_npc_prompt:
+			_active_npc_prompt.visible = true
 		_is_entering_arena = false
 
 
