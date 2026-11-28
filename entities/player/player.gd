@@ -396,8 +396,26 @@ func take_hit(source_position: Vector2, damage: int = 1) -> void:
 	_invulnerable_left = invulnerability_time
 	($StateMachine as StateMachine).change_to(PlayerStates.HIT)
 
+func kill() -> void:
+	if is_dead:
+		return
+	health = 0
+	_invulnerable_left = 0.0
+	_transform_invulnerable = false
+	EventBus.player_health_changed.emit(0, max_health)
+	_die()
+
 func _die() -> void:
 	is_dead = true
 	_invulnerable_left = 0.0
 	cancel_transform()
+	_freeze_camera()
 	($StateMachine as StateMachine).change_to(PlayerStates.DEATH)
+
+
+func _freeze_camera() -> void:
+	var camera := get_node_or_null("Camera2D") as Camera2D
+	if camera and not camera.top_level:
+		var camera_position := camera.global_position
+		camera.top_level = true
+		camera.global_position = camera_position

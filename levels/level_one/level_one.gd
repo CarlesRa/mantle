@@ -34,6 +34,7 @@ extends Node2D
 @export var sword_pickup_sfx: SoundEffect
 @export var sword_pickup: Area2D
 @export var sword_sprite: Sprite2D
+var _sword_float_tween: Tween
 
 #Cave
 ## Seconds the background takes to blend between forest and cave.
@@ -63,6 +64,7 @@ var _sword_collected: bool = false
 var _is_restarting: bool = false
 var _player_near_npc: bool = false
 var _is_entering_arena: bool = false
+var _in_cave: bool = false
 var _return_config: ArenaReturnConfig
 var _forest_camera_limit_bottom: int = 0
 
@@ -90,16 +92,19 @@ func _ready() -> void:
 	sword_pickup.body_entered.connect(_on_sword_pickup_body_entered)
 	_start_sword_floating()
 
+	cave_background.modulate = Color(1.0, 1.0, 1.0, 0.0)
 	npc_prompt.visible = false
+	var in_cave := false
 	if _return_config:
 		_restore_from_arena()
+		in_cave = _in_cave
 	else:
 		npc_talk_zone.body_entered.connect(_on_npc_talk_zone_body_entered)
 		npc_talk_zone.body_exited.connect(_on_npc_talk_zone_body_exited)
+	_apply_cave_state(in_cave, true)
 
 	EventBus.player_form_changed.connect(_on_player_form_changed)
 
-	cave_background.modulate = Color(1.0, 1.0, 1.0, 0.0)
 	cave_zone.body_entered.connect(_on_cave_zone_body_entered)
 	cave_zone.body_exited.connect(_on_cave_zone_body_exited)
 
@@ -127,6 +132,7 @@ func _has_references() -> bool:
 func _restore_from_arena() -> void:
 	_trap_done = _return_config.trap_done
 	_sword_collected = _return_config.sword_collected
+	_in_cave = _return_config.in_cave
 	$NpcWizard.visible = false
 	npc_talk_zone.set_deferred(&"monitoring", false)
 	npc_prompt.visible = false
@@ -184,22 +190,23 @@ func _on_kill_zone_body_entered(body: Node2D) -> void:
 	if _is_restarting or _is_entering_arena or body != player:
 		return
 	_is_restarting = true
-	_play_player_death_sfx()
-	SceneManager.reload_current_scene()
+	player.kill()
 
 func _play_player_death_sfx() -> void:
 	if player.form and player.form.audio:
 		AudioManager.play_sfx(player.form.audio.death_sfx)
 
 func _start_sword_floating() -> void:
-	var tween := create_tween().set_loops()
-	tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	tween.tween_property(sword_sprite, "position:y", -sword_float_height, sword_float_time / 2.0)
-	tween.tween_property(sword_sprite, "position:y", 0.0, sword_float_time / 2.0)
+	_sword_float_tween = create_tween().set_loops()
+	_sword_float_tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_sword_float_tween.tween_property(sword_sprite, "position:y", -sword_float_height, sword_float_time / 2.0)
+	_sword_float_tween.tween_property(sword_sprite, "position:y", 0.0, sword_float_time / 2.0)
 
 func _on_sword_pickup_body_entered(body: Node2D) -> void:
 	if body != player:
 		return
+	if _sword_float_tween and _sword_float_tween.is_valid():
+		_sword_float_tween.kill()
 	sword_pickup.set_deferred(&"monitoring", false)
 	_sword_collected = true
 	AudioManager.play_sfx(sword_pickup_sfx)
@@ -234,6 +241,7 @@ func _enter_boss_arena() -> void:
 	return_config.reward_form = boss_encounter.reward_form
 	return_config.trap_done = _trap_done
 	return_config.sword_collected = _sword_collected
+	return_config.in_cave = _in_cave
 	GameManager.arena_return = return_config
 
 	var checkpoint_config := ArenaReturnConfig.new()
@@ -242,6 +250,7 @@ func _enter_boss_arena() -> void:
 	checkpoint_config.reward_form = player.form
 	checkpoint_config.trap_done = _trap_done
 	checkpoint_config.sword_collected = _sword_collected
+	checkpoint_config.in_cave = _in_cave
 	GameManager.set_level_checkpoint(checkpoint_config)
 
 	var error: Error
@@ -260,24 +269,37 @@ func _enter_boss_arena() -> void:
 
 
 func _on_cave_zone_body_entered(body: Node2D) -> void:
-	if body == player:
-		_blend_background(cave_background, forest_background)
-		camera.limit_bottom = cave_camera_limit_bottom
+	if body == player and not player.is_dead and not _is_restarting:
+		_in_cave = true
+		_apply_cave_state(true)
 
 func _on_cave_zone_body_exited(body: Node2D) -> void:
-	if body == player:
-		_blend_background(forest_background, cave_background)
-		camera.limit_bottom = _forest_camera_limit_bottom
+	if body == player and not player.is_dead and not _is_restarting:
+		_in_cave = false
+		_apply_cave_state(false)
+
+
+func _apply_cave_state(in_cave: bool, immediate: bool = false) -> void:
+	var bg_to_show: Node2D = cave_background if in_cave else forest_background
+	var bg_to_hide: Node2D = forest_background if in_cave else cave_background
+	camera.limit_bottom = cave_camera_limit_bottom if in_cave else _forest_camera_limit_bottom
+	if immediate:
+		if _background_tween:
+			_background_tween.kill()
+		bg_to_show.modulate.a = 1.0
+		bg_to_hide.modulate.a = 0.0
+		return
+	_blend_background(bg_to_show, bg_to_hide)
 
 ## Fades in one background while fading out the other.
-func _blend_background(shown: Node2D, hidden: Node2D) -> void:
+func _blend_background(bg_to_show: Node2D, bg_to_hide: Node2D) -> void:
 	if not is_inside_tree():
 		return
 	if _background_tween:
 		_background_tween.kill()
 	_background_tween = create_tween().set_parallel()
-	_background_tween.tween_property(shown, "modulate:a", 1.0, background_fade_time)
-	_background_tween.tween_property(hidden, "modulate:a", 0.0, background_fade_time)
+	_background_tween.tween_property(bg_to_show, "modulate:a", 1.0, background_fade_time)
+	_background_tween.tween_property(bg_to_hide, "modulate:a", 0.0, background_fade_time)
 
 
 func _on_player_form_changed(form: PlayerForm) -> void:

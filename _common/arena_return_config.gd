@@ -6,3 +6,4 @@ extends Resource
 @export var reward_form: PlayerForm
 @export var trap_done: bool = false
 @export var sword_collected: bool = false
+@export var in_cave: bool = false

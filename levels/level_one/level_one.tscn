@@ -462,7 +462,7 @@ horizontal_alignment = 1
 autowrap_mode = 2
 
 [node name="Player" parent="." unique_id=871748280 instance=ExtResource("1_gayei")]
-position = Vector2(2301, 363)
+position = Vector2(1876, 299)
 initial_form = ExtResource("2_mkq66")
 
 [node name="Camera2D" type="Camera2D" parent="Player" unique_id=912929120]
@@ -530,6 +530,6 @@ collision_mask = 2
 position = Vector2(4053, 676.5)
 shape = SubResource("RectangleShape2D_38acd")
 
-[node name="HUD" parent="." instance=ExtResource("33_hud")]
+[node name="HUD" parent="." unique_id=276716338 instance=ExtResource("33_hud")]
 
-[node name="GameOver" parent="." instance=ExtResource("34_game_over")]
+[node name="GameOver" parent="." unique_id=983737412 instance=ExtResource("34_game_over")]

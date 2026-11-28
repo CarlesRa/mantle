@@ -151,6 +151,7 @@ func _return_to_level() -> void:
 		push_warning("BossArena: no ArenaReturnConfig assigned; staying in the arena.")
 		return
 	_returning = true
+	GameManager.set_level_checkpoint(config)
 	AudioManager.stop_sfx(portal.sfx)
 	AudioManager.stop_music()
 	var error: Error = await GameManager.change_level(config.scene_path, config)
