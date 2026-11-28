@@ -1,136 +1,122 @@
-# 🎮 Godot 4 - Game Jam Base Project
+# MANTLE
 
-A starter template for Game Jams built with **Godot 4**! 🚀
-
-Designed to jumpstart development during the first hours of a jam, providing an optimized Web-first setup and quick development practices.
+A short 2D action platformer about a farmer who changes form after form to chase revenge, only to find that none of them bring back what he lost. Built for **Game Off 2026** (theme: SHIFT). All in-game text is in English.
 
 ---
 
-## 🛠️ Technical Specifications
+## Quick start
 
-* **Engine:** Godot 4.x (Compatibility Renderer / WebGL 2.0)
-* **Language:** GDScript
-* **Target Platforms:** Web (itch.io / Newgrounds) & Desktop (Linux, Windows, macOS)
-* **Version Control:** Git
+- **Engine:** Godot 4.x (the project is configured for 4.7 with the Compatibility renderer).
+- **Language:** GDScript.
+- **No build step or external dependencies.**
 
----
-
-## 🚀 Quick Start
-
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/CarlesRa/godot-base-project.git
-   cd godot-base-project
-   ```
-2. **Open the project** with Godot 4 (import `project.godot`).
-3. **Try the sandbox:** open `sandbox/test_player.tscn` and run it with `F6`.
-
-### Controls
-
-| Action       | Keys          |
-|--------------|---------------|
-| `move_left`  | `A` / `←`     |
-| `move_right` | `D` / `→`     |
-| `jump`       | `Space` / `W` |
-
-Keys are bound by physical position, so they work on any keyboard layout.
-
----
-
-## 📁 Project Structure
-
+```bash
+git clone https://github.com/CarlesRa/mantle.git
+cd mantle
 ```
+
+Open `project.godot` in Godot and press **F5**. The main scene is the main menu; **Play** starts the opening cutscene.
+
+---
+
+## Controls
+
+| Action | Keys |
+|--------|------|
+| Move | `A` / `D` or `←` / `→` |
+| Jump | `W` or `Space` |
+| Attack | `J` (unlocked after picking up the sword) |
+| Secondary attack | `K` (Male Wizard only) |
+| Interact | `E` (NPCs, boss portals, cutscene text) |
+
+Keys are bound by physical position, so they work on any keyboard layout. Pressing `E` while text is typing reveals the whole line immediately.
+
+### Form abilities
+
+| Form | Ability | Attack |
+|------|---------|--------|
+| Base | Ground movement and jump | Sword melee (`J`) |
+| Male Wizard | Hold `W` / `Space` to glide | Melee (`J`), second melee (`K`) |
+| Female Wizard | Jump again in mid-air to double jump | Projectile (`J`) |
+
+---
+
+## Game flow
+
+1. **Main menu** — Play or view the credits.
+2. **Opening scene** — six narrated lines, an attack on the family, and the farmer left with nothing.
+3. **`level_one`** — forest and cave, a falling-rock trap, the sword pickup, and three NPCs. Picking up the sword unlocks attacks and shows `Press J to attack`.
+4. **Boss arena** — a shared arena configured by a `BossEncounter` resource. Each NPC in `level_one` opens one encounter. Defeating a boss opens a portal with the next form as its reward; press `E` to return to `level_one`.
+5. **Ending** — the final boss portal opens the closing scene instead, followed by the credits and then the main menu.
+
+| Encounter | Boss | Player form | Reward |
+|-----------|------|-------------|--------|
+| 01 | Male Wizard | Base | Male Wizard |
+| 02 | Female Wizard | Male Wizard | Female Wizard |
+| 03 (final) | Base | Female Wizard | Base + ending |
+
+Dying opens the game-over screen with **Try Again** and **Main Menu**. `GameManager`, `SaveManager` and `StoreManager` keep the level checkpoint in `user://mantle_store.cfg`.
+
+---
+
+## Project structure
+
+```text
 res://
-├── _autoload/            EventBus (registered); other autoloads are placeholders
-├── _common/
-│   └── state_machine/    Reusable State and StateMachine
+├── _autoload/          Global singletons (event bus, scenes, audio, saves, run state)
+├── _common/            Reusable state machine, combat, audio and UI helpers
 ├── entities/
-│   └── player/           Player scene and script
-│       └── states/       Player states
-├── sandbox/              Test scenes for quick iteration
-└── ui/ levels/ assets/   (planned)
+│   ├── boss/           Boss scenes and states
+│   ├── enemies/        EnemyOne and its states
+│   ├── forms/          PlayerForm and AttackData resources, sprites and audio
+│   ├── player/         Player scene, controller and states
+│   ├── portal/         Form reward portal
+│   └── spikes/         Hazard
+├── levels/
+│   ├── opening_scene/  Narrated introduction
+│   ├── level_one/      Forest/cave level, sword, trap, NPCs
+│   └── boss_arena/     Shared arena and the three encounter resources
+└── ui/                 Main menu, HUD, game over, ending and credits
 ```
 
 **Conventions**
 
-* Whatever is used by a single entity lives with that entity.
-* Code moves to `_common/` only when it is used in two or more places.
-* Scripts live next to their scene.
-* A leading `_` means infrastructure (folders) or private / unused (code).
-* Autoloads are added only when needed.
+- Code used by a single entity lives with that entity; shared code goes in `_common/`.
+- Scripts live next to their scene.
+- A leading `_` means infrastructure (folders) or private/unused code.
+- Autoloads are added only when needed.
+- `.uid` files are committed.
 
 ---
 
-## 🧠 Architecture
+## Architecture
 
-### State machine
+- **State machine:** `State` is the base contract and `StateMachine` is instanced once per entity. States are discovered as children, receive `setup(actor)`, and request transitions by node name. States set `velocity`; the actor calls `move_and_slide()` once per frame.
+- **Player:** idle, move, jump, fall and attack states. Jump buffering, coyote time, air jumps, gliding and attack unlocking are handled in `Player` / `PlayerState`.
+- **Autoloads:** `EventBus` (signals only), `SceneManager` (faded scene transitions), `GameManager` (run state and checkpoints), `AudioManager`, `SaveManager` and `StoreManager`.
+- **Resources:** `PlayerForm` (sprites, movement, attacks, music), `AttackData` (melee or projectile), `BossEncounter` (boss, form, background, music, final-boss flag), `ArenaReturnConfig` (return to `level_one`).
+- **Collision layers:** `world`, `player`, `enemy`, `hurtbox`, `hitbox`.
 
-* `State` is a base class (acts as an abstract contract) that concrete states **inherit** from.
-* `StateMachine` is a node that is **instanced** once per entity. It discovers its child `State` nodes, calls `setup(actor)` on each one (returns `false` if the state cannot be set up), and connects their `change_state` signal.
-* States request transitions by **node name** (`StringName`). Each entity keeps its names in a constants class (e.g. `PlayerStates`), and the values must match the node names in the scene.
-* States only modify `velocity`. The entity calls `move_and_slide()` **once per frame** in `_physics_process`.
-* Errors are reported with `push_error` + `assert(false, msg)` (debug only), and the machine recovers to `initial_state`.
-
-### Player
-
-```
-State
-└── PlayerState        (casts actor to Player, shared horizontal movement)
-    ├── PlayerIdleState
-    ├── PlayerMoveState
-    ├── PlayerJumpState
-    └── PlayerFallState
-```
-
-* Gravity is applied in `Player._physics_process` and read from `physics/2d/default_gravity`.
-* `PlayerState` exposes `_apply_horizontal_movement()`, shared by `Move`, `Jump` and `Fall`.
-* Exit conditions are checked **before** the state logic, and every `emit` is followed by a `return`.
-* `Fall` emits `player_landed` when the player touches the ground; `Jump` emits `player_jumped` on enter.
-* Tunable values (`move_speed`, `jump_velocity`) are `@export` variables on the Player.
-
-### EventBus
-
-* Autoload that holds signals only, no logic.
-* States emit (`EventBus.player_jumped`, `EventBus.player_landed`); whoever needs them listens.
-* `sandbox/event_bus_logger.gd` prints every signal, to check the bus end to end.
-
-### Collision layers
-
-| Layer | Name     | Used by                    |
-|-------|----------|----------------------------|
-| 1     | `world`  | Ground and static geometry |
-| 2     | `player` | Player (mask: `world`)     |
+Enable `debug` on a `StateMachine` node to log every transition in the console; leave it disabled when committing.
 
 ---
 
-## 🧪 Debugging
+## Credits
 
-Enable `debug` on a `StateMachine` node to log every transition (`change state to X`) in the console. Leave it disabled when committing.
-
----
-
-## 🤝 Workflow
-
-* Branches: `feat/...`, merged into `main` with `git merge --ff-only` (linear history). Pull requests are optional while working solo and recommended for teams.
-* Commits follow [Conventional Commits](https://www.conventionalcommits.org/).
-* `git pull --rebase` to keep history linear.
-* `.uid` files are committed.
-* Enable "Trim Trailing Whitespace on Save" and "Ensure Newline at End of File" in Editor Settings > Text Editor > Behavior > Files (editor settings are not stored in the repo).
-* Optional: run `gdformat` / `gdlint` (gdtoolkit) locally or in CI.
+- Oscar Alvarez Gonzalez - Game Developer & World Creation
+- Diana Alvarez Gonzalez - UI Designer
+- Laia Ramos Guardiola - Narration
+- Juan Carlos Ramos Moll - Game Developer & Audio Post-Production
+- Music: alkakrab - Free 25 Fantasy RPG Game Tracks Vol. 1 ([author page](https://alkakrab.itch.io))
+- Sprites: Shikashi's Fantasy Icons Pack
+- Font: Gothic Pixel Font (0S) by Osadam
+- Special Thanks: GitHub & Lee Reilly, hosts of Game Off 2026
 
 ---
 
-## 🗺️ Roadmap
+## Development workflow
 
-- [x] StateMachine and State base classes
-- [x] Player: idle, move, jump, fall
-- [x] Named collision layers
-- [x] EventBus with first signals
-- [x] `.editorconfig`
-- [ ] GDScript warnings (`untyped_declaration`)
-- [ ] Terminal velocity
-- [ ] Jump buffering and coyote time
-- [ ] `audio_manager` as first bus consumer
-- [ ] `ui/` and `levels/`
-- [ ] `scene_manager` and `game_manager`
-# mantle
+- Conventional Commits (`feat:`, `fix:`, `polish:`, ...).
+- Merge into `main` through pull requests, keeping a linear history.
+- No automated test suite is configured: test manually in Godot after changing gameplay or flow.
+- Enable *Trim Trailing Whitespace on Save* and *Ensure Newline at End of File* in the editor settings (not stored in the repo).
