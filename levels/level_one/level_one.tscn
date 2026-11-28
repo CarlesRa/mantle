@@ -107,6 +107,9 @@ size = Vector2(4000, 1000)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_38acd"]
 size = Vector2(5000, 2453)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_kill2"]
+size = Vector2(5000, 1000)
+
 [node name="LevelOne" type="Node2D" unique_id=1453399965 node_paths=PackedStringArray("kill_zone", "player", "camera", "trap_trigger", "trapped_guard", "fallen_rock", "trap_setup", "fade_rect", "sword_pickup", "sword_sprite", "cave_zone", "forest_background", "cave_background", "npc_talk_zone", "npc_prompt", "npc2_talk_zone", "npc2_prompt")]
 script = ExtResource("1_ifh1d")
 rock_impact_sfx = ExtResource("2_xsmbv")
@@ -611,8 +614,8 @@ shape = SubResource("RectangleShape2D_6sp82")
 debug_color = Color(0.9807065, 0, 0.38138524, 0.41960785)
 
 [node name="CaveKill" type="CollisionShape2D" parent="KillZone" unique_id=542573247]
-position = Vector2(4060, 2270)
-shape = SubResource("RectangleShape2D_6sp82")
+position = Vector2(4560, 2270)
+shape = SubResource("RectangleShape2D_kill2")
 debug_color = Color(0.56045276, 0.39555368, 1, 0.41960785)
 
 [node name="SwordPickup" type="Area2D" parent="." unique_id=1034164234]
