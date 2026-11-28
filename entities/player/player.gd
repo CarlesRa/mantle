@@ -16,6 +16,9 @@ const WHITE_FLASH_SHADER: Shader = preload("res://_common/shaders/white_flash.gd
 @export var coyote_time: float = 0.08
 ## Seconds the player cannot be hit again after taking a hit.
 @export var invulnerability_time: float = 1.0
+## Attacks are available once the sword has been collected. LevelOne starts
+## with this disabled; the boss arena uses a fresh player with it enabled.
+@export var attack_unlocked: bool = true
 ## Portion of the flash spent whitening the old form before the swap.
 @export_range(0.0, 1.0) var transform_peak_fraction: float = 0.35
 
@@ -304,6 +307,13 @@ func set_attack_active(active: bool) -> void:
 ## Attack data for a button slot (0 = primary, 1 = secondary). Null if none.
 func get_attack(slot: int) -> AttackData:
 	return form.primary_attack if slot == 0 else form.secondary_attack
+
+
+## Enables or disables attacks. Disabling also cancels an attack in progress.
+func set_attack_unlocked(unlocked: bool) -> void:
+	attack_unlocked = unlocked
+	if not unlocked:
+		finish_attack()
 
 
 ## Sets up a melee or projectile attack.

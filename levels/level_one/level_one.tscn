@@ -575,9 +575,9 @@ shape = SubResource("RectangleShape2D_bltd2")
 [node name="Prompt" type="Label" parent="NpcWizard" unique_id=1553346159]
 z_index = 10
 offset_left = -75.0
-offset_top = -133.0
+offset_top = -149.0
 offset_right = 225.0
-offset_bottom = 274.0
+offset_bottom = 258.0
 scale = Vector2(0.5, 0.5)
 text = "Face my trial... or fall into darkness.
  [Press E]"
