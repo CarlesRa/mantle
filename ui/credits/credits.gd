@@ -8,7 +8,7 @@ extends Control
 	"Diana Álvarez Gonzalez - UI Designer",
 	"Juan Carlos Ramos Moll - Game Developer & Audio (Music/SFX)",
 	"Sprites: Shikashi's Fantasy Icons Pack",
-	"Font: Gothic Pixel Font (0S)",
+	"Font: Gothic Pixel Font (0S) by Osadam",
 ]
 @export var title_reveal_duration: float = 1.6
 @export var scroll_duration: float = 22.0
