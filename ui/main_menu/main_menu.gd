@@ -1,5 +1,7 @@
 extends Control
 
+@export var music: AudioStream
+
 @export_multiline var credits_text: String = (
 	"Music: <TBD>\n"
 	+ "Sprites: Shikashi's Fantasy Icons Pack (and <TBD>)\n"
@@ -15,7 +17,10 @@ extends Control
 
 func _ready() -> void:
 	Engine.time_scale = 1.0
-	AudioManager.stop_music(0.5)
+	if music != null:
+		AudioManager.play_music(music)
+	else:
+		AudioManager.stop_music(0.5)
 	_credits_panel.visible = false
 	_credits_label.text = credits_text
 	_play_button.pressed.connect(_on_play_pressed)
@@ -30,7 +35,14 @@ func _on_play_pressed() -> void:
 	Engine.time_scale = 1.0
 	GameManager.arena_return = null
 	GameManager.clear_level_checkpoint()
-	await SceneManager.change_scene(SceneManager.FIRST_SCENE_PATH)
+	await UITransition.leave(self)
+	var error: Error = await SceneManager.change_scene(SceneManager.FIRST_SCENE_PATH)
+	if error != OK:
+		_play_button.disabled = false
+		_credits_button.disabled = false
+		await UITransition.restore(self)
+		if music != null:
+			AudioManager.play_music(music)
 
 
 func _on_credits_pressed() -> void:

@@ -3,6 +3,10 @@
 [ext_resource type="Script" path="res://ui/game_over/game_over.gd" id="1_game_over"]
 [ext_resource type="FontFile" uid="uid://de63dhqsvhl6v" path="res://ui/theme/fonts/Gothic_pixel_font(0S).ttf" id="2_font"]
 [ext_resource type="Theme" path="res://ui/theme/game_theme.tres" id="3_theme"]
+[ext_resource type="Resource" path="res://ui/game_over/audio/died_sfx.tres" id="4_game_over_sfx"]
+[ext_resource type="Script" path="res://ui/audio/ui_sound_handler.gd" id="5_ui_sound_handler"]
+[ext_resource type="Resource" path="res://ui/audio/button_hover_sfx.tres" id="6_hover_sfx"]
+[ext_resource type="Resource" path="res://ui/audio/button_press_sfx.tres" id="7_press_sfx"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_title"]
 font = ExtResource("2_font")
@@ -13,6 +17,7 @@ outline_color = Color(0, 0, 0, 1)
 [node name="GameOver" type="CanvasLayer"]
 layer = 20
 script = ExtResource("1_game_over")
+game_over_sfx = ExtResource("4_game_over_sfx")
 
 [node name="Background" type="ColorRect" parent="."]
 anchors_preset = 15
@@ -53,3 +58,8 @@ layout_mode = 2
 focus_neighbor_top = NodePath("../TryAgainButton")
 focus_neighbor_bottom = NodePath("../TryAgainButton")
 text = "Main menu"
+
+[node name="UISoundHandler" type="Node" parent="."]
+script = ExtResource("5_ui_sound_handler")
+hover_sfx = ExtResource("6_hover_sfx")
+press_sfx = ExtResource("7_press_sfx")

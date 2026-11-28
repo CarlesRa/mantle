@@ -4,6 +4,10 @@
 [ext_resource type="Texture2D" uid="uid://jabr3j218wm6" path="res://levels/level_one/background/castle.png" id="2_bg"]
 [ext_resource type="Theme" path="res://ui/theme/game_theme.tres" id="3_theme"]
 [ext_resource type="FontFile" uid="uid://de63dhqsvhl6v" path="res://ui/theme/fonts/Gothic_pixel_font(0S).ttf" id="4_font"]
+[ext_resource type="AudioStream" uid="uid://bhgfm1lsjew2j" path="res://ui/main_menu/audio/main_menu_music.wav" id="5_music"]
+[ext_resource type="Script" path="res://ui/audio/ui_sound_handler.gd" id="6_ui_sound_handler"]
+[ext_resource type="Resource" path="res://ui/audio/button_hover_sfx.tres" id="7_hover_sfx"]
+[ext_resource type="Resource" path="res://ui/audio/button_press_sfx.tres" id="8_press_sfx"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_title"]
 font = ExtResource("4_font")
@@ -20,6 +24,7 @@ grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("3_theme")
 script = ExtResource("1_main_menu")
+music = ExtResource("5_music")
 
 [node name="Background" type="TextureRect" parent="."]
 texture_filter = 1
@@ -99,3 +104,8 @@ horizontal_alignment = 1
 unique_name_in_owner = true
 layout_mode = 2
 text = "Back"
+
+[node name="UISoundHandler" type="Node" parent="."]
+script = ExtResource("6_ui_sound_handler")
+hover_sfx = ExtResource("7_hover_sfx")
+press_sfx = ExtResource("8_press_sfx")

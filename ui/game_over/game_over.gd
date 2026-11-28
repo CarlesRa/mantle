@@ -5,6 +5,8 @@ const SLOW_MO_DURATION: float = 0.35
 const DEATH_DELAY: float = 0.4
 const FADE_DURATION: float = 0.6
 
+@export var game_over_sfx: SoundEffect
+
 @onready var _background: ColorRect = $Background
 @onready var _content: Control = $CenterContainer
 @onready var _try_again_button: Button = %TryAgainButton
@@ -28,6 +30,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	AudioManager.stop_sfx(game_over_sfx)
 	Engine.time_scale = 1.0
 
 
@@ -37,6 +40,7 @@ func _on_player_died() -> void:
 	_shown = true
 	visible = true
 
+	AudioManager.play_sfx(game_over_sfx)
 	AudioManager.stop_music(0.5)
 	_stop_portal_loops()
 
@@ -76,6 +80,7 @@ func _stop_portal_loops() -> void:
 func _on_try_again_pressed() -> void:
 	_try_again_button.disabled = true
 	_main_menu_button.disabled = true
+	AudioManager.stop_sfx(game_over_sfx)
 	Engine.time_scale = 1.0
 	var current_scene: Node = get_tree().current_scene
 	if current_scene is BossArena:
@@ -91,6 +96,7 @@ func _on_try_again_pressed() -> void:
 func _on_main_menu_pressed() -> void:
 	_try_again_button.disabled = true
 	_main_menu_button.disabled = true
+	AudioManager.stop_sfx(game_over_sfx)
 	Engine.time_scale = 1.0
 	GameManager.arena_return = null
 	GameManager.clear_level_checkpoint()
