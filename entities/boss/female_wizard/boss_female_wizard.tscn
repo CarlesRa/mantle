@@ -33,7 +33,7 @@ move_speed = 130.0
 detection_range = 520.0
 attack_range = 300.0
 cooldown_multiplier = 1.2
-jump_chance = 0.0
+jump_chance = 0.4
 ground_ray = NodePath("GroundRayCast")
 
 [node name="BossAudioHandler" type="Node" parent="." node_paths=PackedStringArray("animated_sprite")]
@@ -88,6 +88,7 @@ script = ExtResource("9_attack")
 
 [node name="cooldown" type="Node" parent="StateMachine"]
 script = ExtResource("10_cooldown")
+allow_jump = true
 
 [node name="hit" type="Node" parent="StateMachine"]
 script = ExtResource("11_hit_state")
@@ -97,3 +98,5 @@ script = ExtResource("12_death")
 
 [node name="jump" type="Node" parent="StateMachine"]
 script = ExtResource("15_jump")
+jump_velocity = -520.0
+attack_height = 90.0
