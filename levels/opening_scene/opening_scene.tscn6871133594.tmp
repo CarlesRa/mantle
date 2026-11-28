@@ -1,0 +1,253 @@
+[gd_scene format=3 uid="uid://cyaxr5vhfoe0d"]
+
+[ext_resource type="Texture2D" uid="uid://d06gkk1rn7ox6" path="res://levels/opening_scene/sprites/house_bg.png" id="1_1glf5"]
+[ext_resource type="Script" uid="uid://bbnsm5gb2wroi" path="res://levels/opening_scene/opening_scene.gd" id="1_vti8u"]
+[ext_resource type="Resource" uid="uid://mqekpa1u51x8" path="res://levels/opening_scene/audio/family_scream.tres" id="2_fhcn4"]
+[ext_resource type="SpriteFrames" uid="uid://cg3pgmg6isw5p" path="res://entities/forms/base/base_frames.tres" id="2_kuarv"]
+[ext_resource type="Script" uid="uid://dqdvvnluf574x" path="res://_common/audio/sound_effect.gd" id="2_rhex3"]
+[ext_resource type="Resource" uid="uid://cxwmynuqxwrp1" path="res://entities/forms/male_wizard/audio/attack_sound.tres" id="3_pmenw"]
+[ext_resource type="SpriteFrames" uid="uid://csf3558f6727a" path="res://entities/forms/female_wizard/female_wizard_frames.tres" id="3_vti8u"]
+[ext_resource type="Resource" uid="uid://bro2rfwly07my" path="res://entities/forms/female_wizard/audio/attack_sound.tres" id="4_fhcn4"]
+[ext_resource type="SpriteFrames" uid="uid://cbymtso388jnd" path="res://entities/forms/male_wizard/male_wizard_frames.tres" id="4_lnwwp"]
+[ext_resource type="Texture2D" uid="uid://dncvlq3ud5f60" path="res://levels/opening_scene/sprites/wife.png" id="4_wj24j"]
+[ext_resource type="FontFile" uid="uid://de63dhqsvhl6v" path="res://ui/theme/fonts/Gothic_pixel_font(0S).ttf" id="5_kuarv"]
+[ext_resource type="Texture2D" uid="uid://bfi5ja5u2xvoe" path="res://levels/opening_scene/sprites/daughter.png" id="5_wj24j"]
+[ext_resource type="Shader" uid="uid://cyfjxyb2sd0cy" path="res://levels/opening_scene/blood_transition.gdshader" id="12_pmenw"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ergad"]
+atlas = ExtResource("4_wj24j")
+region = Rect2(0, 0, 80, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uopl8"]
+atlas = ExtResource("4_wj24j")
+region = Rect2(80, 0, 80, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rhex3"]
+atlas = ExtResource("4_wj24j")
+region = Rect2(160, 0, 80, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pmenw"]
+atlas = ExtResource("4_wj24j")
+region = Rect2(240, 0, 80, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fhcn4"]
+atlas = ExtResource("4_wj24j")
+region = Rect2(320, 0, 80, 64)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_vti8u"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ergad")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uopl8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rhex3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pmenw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fhcn4")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 8.0
+}]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1c16d"]
+atlas = ExtResource("5_wj24j")
+region = Rect2(0, 0, 80, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_iwgil"]
+atlas = ExtResource("5_wj24j")
+region = Rect2(80, 0, 80, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nefhc"]
+atlas = ExtResource("5_wj24j")
+region = Rect2(160, 0, 80, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jsfj5"]
+atlas = ExtResource("5_wj24j")
+region = Rect2(240, 0, 80, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uc3aa"]
+atlas = ExtResource("5_wj24j")
+region = Rect2(320, 0, 80, 64)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_1c16d"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1c16d")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_iwgil")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nefhc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jsfj5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uc3aa")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 8.0
+}]
+
+[sub_resource type="LabelSettings" id="LabelSettings_wj24j"]
+font = ExtResource("5_kuarv")
+outline_size = 1
+
+[sub_resource type="LabelSettings" id="LabelSettings_ergad"]
+font = ExtResource("5_kuarv")
+font_size = 12
+font_color = Color(0.9098039, 0.7647059, 0.3529412, 1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_rhex3"]
+shader = ExtResource("12_pmenw")
+shader_parameter/progress = 0.0
+shader_parameter/pixel_size = 4.0
+shader_parameter/drip_variation = 0.6
+shader_parameter/blood_color = Color(0.55, 0.02, 0.04, 1)
+shader_parameter/dark_color = Color(0.2, 0, 0.01, 1)
+
+[node name="OpeningScene" type="Node2D" unique_id=697038932 node_paths=PackedStringArray("blood_rect", "narrator", "story_label", "continue_hint", "fade_rect", "family", "enemies", "enemy_targets", "enemy_door")]
+script = ExtResource("1_vti8u")
+next_scene = "uid://6wctei5hcaw4"
+family_death_sfx = ExtResource("2_fhcn4")
+blood_rect = NodePath("CanvasLayer/BloodFade")
+narrator = NodePath("Narrator")
+story_label = NodePath("CanvasLayer/StoryText")
+continue_hint = NodePath("CanvasLayer/ContinueHint")
+fade_rect = NodePath("CanvasLayer/Fade")
+family = [NodePath("Characters/Wife"), NodePath("Characters/Daughter")]
+enemies = [NodePath("Enemies/EnemyOne"), NodePath("Enemies/EnemyTwo")]
+enemy_targets = [NodePath("Enemies/TargetOne"), NodePath("Enemies/TargetTwo")]
+enemy_attack_sfx = Array[ExtResource("2_rhex3")]([ExtResource("3_pmenw"), ExtResource("4_fhcn4")])
+enemy_door = NodePath("Door")
+
+[node name="Backdrop" type="CanvasLayer" parent="." unique_id=561613283]
+layer = -10
+
+[node name="ColorRect" type="ColorRect" parent="Backdrop" unique_id=1498973973]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=470539516]
+position = Vector2(0, 30)
+zoom = Vector2(2, 2)
+
+[node name="Background" type="Sprite2D" parent="." unique_id=151125622]
+texture = ExtResource("1_1glf5")
+
+[node name="Characters" type="Node2D" parent="." unique_id=706910727]
+
+[node name="Farmer" type="AnimatedSprite2D" parent="Characters" unique_id=789971309]
+position = Vector2(7, 78)
+sprite_frames = ExtResource("2_kuarv")
+animation = &"idle"
+
+[node name="Wife" type="AnimatedSprite2D" parent="Characters" unique_id=866469524]
+position = Vector2(-74, 66)
+sprite_frames = SubResource("SpriteFrames_vti8u")
+animation = &"idle"
+autoplay = "idle"
+flip_h = true
+
+[node name="Daughter" type="AnimatedSprite2D" parent="Characters" unique_id=1312690378]
+position = Vector2(-106, 74)
+scale = Vector2(0.75, 0.75)
+sprite_frames = SubResource("SpriteFrames_1c16d")
+animation = &"idle"
+autoplay = "idle"
+flip_h = true
+
+[node name="Enemies" type="Node2D" parent="." unique_id=1336071455]
+position = Vector2(-10, -4)
+
+[node name="EnemyOne" type="AnimatedSprite2D" parent="Enemies" unique_id=362794601]
+position = Vector2(143, 65)
+sprite_frames = ExtResource("3_vti8u")
+animation = &"idle"
+offset = Vector2(-6, -42)
+flip_h = true
+
+[node name="EnemyTwo" type="AnimatedSprite2D" parent="Enemies" unique_id=2031106009]
+position = Vector2(174, 53)
+sprite_frames = ExtResource("4_lnwwp")
+animation = &"idle"
+offset = Vector2(-6, -42)
+flip_h = true
+
+[node name="TargetOne" type="Marker2D" parent="Enemies" unique_id=91335047]
+position = Vector2(37, 100)
+
+[node name="TargetTwo" type="Marker2D" parent="Enemies" unique_id=466885716]
+position = Vector2(-48, 100)
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1025712689]
+layer = 10
+
+[node name="StoryText" type="Label" parent="CanvasLayer" unique_id=1393170918]
+custom_minimum_size = Vector2(1056, 0)
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 48.0
+offset_top = -125.0
+offset_right = -48.0
+grow_horizontal = 2
+grow_vertical = 0
+label_settings = SubResource("LabelSettings_wj24j")
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="ContinueHint" type="Label" parent="CanvasLayer" unique_id=2008421821]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -48.0
+offset_top = -47.0
+offset_right = -8.0
+offset_bottom = 1.0
+grow_horizontal = 0
+grow_vertical = 0
+text = "[E]"
+label_settings = SubResource("LabelSettings_ergad")
+
+[node name="BloodFade" type="ColorRect" parent="CanvasLayer" unique_id=8839534]
+material = SubResource("ShaderMaterial_rhex3")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Fade" type="ColorRect" parent="CanvasLayer" unique_id=34969229]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0)
+
+[node name="Narrator" type="AudioStreamPlayer" parent="." unique_id=1563327842]
+
+[node name="Door" type="Marker2D" parent="." unique_id=1113098150]
+position = Vector2(161, 100)
