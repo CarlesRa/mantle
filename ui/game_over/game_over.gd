@@ -84,7 +84,13 @@ func _on_try_again_pressed() -> void:
 	Engine.time_scale = 1.0
 	var current_scene: Node = get_tree().current_scene
 	if current_scene is BossArena:
-		await SceneManager.reload_current_scene()
+		var arena: BossArena = current_scene as BossArena
+		var scene_path := arena.scene_file_path
+		var encounter: BossEncounter = arena.current_encounter
+		if encounter:
+			await SceneManager.change_scene(scene_path, SceneManager.DEFAULT_FADE_DURATION, encounter)
+		else:
+			await SceneManager.reload_current_scene()
 		return
 	var checkpoint: ArenaReturnConfig = GameManager.get_level_checkpoint()
 	if checkpoint and not checkpoint.scene_path.is_empty():

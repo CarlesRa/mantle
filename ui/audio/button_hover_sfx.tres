@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="SoundEffect" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="SoundEffect" format=3 uid="uid://spcvqohbstbp"]
 
 [ext_resource type="Script" uid="uid://dqdvvnluf574x" path="res://_common/audio/sound_effect.gd" id="1_sound_effect"]
 [ext_resource type="AudioStream" uid="uid://bt6nj3ml1vshd" path="res://ui/audio/button_hover.wav" id="2_hover"]
